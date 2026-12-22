@@ -31,7 +31,7 @@ export const ENGINE_REQUIREMENTS: Record<EngineId, string[]> = {
   groq: [],
   // GigaAM ставится из репозитория: на PyPI лежит устаревшая версия без v3.
   gigaam: [
-    "gigaam[torch] @ git+https://github.com/salute-developers/GigaAM.git",
+    "gigaam[torch] @ git+https://github.com/salute-developers/GigaAM.git@323ca6982c2238f9a7dd728e769dce09e1bcb908",
     "soundfile",
     "silero-vad",
   ],

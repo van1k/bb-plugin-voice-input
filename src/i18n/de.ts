@@ -6,7 +6,7 @@ export const de: Dictionary = {
 
   engines: {
     whisper: { title: "Whisper (MLX)", hint: "Mehrsprachig und lässt Werkzeugnamen unangetastet. Voreinstellung." },
-    gigaam: { title: "GigaAM v3", hint: "Russisch mit Zeichensetzung, am schnellsten. Lateinische Namen verstümmelt es — das behebt das Wörterbuch." },
+    gigaam: { title: "GigaAM v4", hint: "Russisch mit Zeichensetzung, am schnellsten. Lateinische Namen verstümmelt es — das behebt das Wörterbuch." },
     groq: { title: "Groq (Cloud)", hint: "whisper-large-v3-turbo. Nichts zu installieren, sehr schnell; die Aufnahme verlässt den Rechner." },
     openai: { title: "OpenAI (Cloud)", hint: "gpt-4o-transcribe. Nichts zu installieren; die Aufnahme verlässt den Rechner." },
     google: { title: "Google (Cloud)", hint: "gemini-3.5-transcribe. Nichts zu installieren; die Aufnahme verlässt den Rechner." },

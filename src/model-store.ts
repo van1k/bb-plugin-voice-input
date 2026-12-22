@@ -65,7 +65,7 @@ export async function listModels(): Promise<
   if (existsSync(gigaam)) {
     result.push({
       engine: "gigaam",
-      model: "GigaAM v3",
+      model: "GigaAM v4",
       path: gigaam,
       bytes: await directorySize(gigaam),
     });

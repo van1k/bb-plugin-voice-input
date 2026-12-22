@@ -9,7 +9,7 @@ All settings are changed on the **Voice Input** plugin page in BB or with `bb vo
 | Engine | Where it runs | Requirements |
 |--------|---------------|--------------|
 | `whisper` (default) | locally, `mlx-whisper` | macOS on Apple Silicon, Python 3, `ffmpeg` |
-| `gigaam` | locally, GigaAM v3 (PyTorch) | Python 3, `ffmpeg`; the model is built for Russian speech |
+| `gigaam` | locally, GigaAM v4 (PyTorch) | Python 3, `ffmpeg`; the model is built for Russian speech |
 | `groq` | cloud, OpenAI-compatible API | Groq key |
 | `openai` | cloud | OpenAI key |
 | `google` | cloud, Gemini API | Google key |

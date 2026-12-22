@@ -21,7 +21,7 @@ Local engines need Python 3 and `ffmpeg` on the recognition machine. Cloud engin
 
 ## Key Features
 
-- **Five engines** — Whisper (MLX) and GigaAM v3 locally, so audio stays on your machine; Groq, OpenAI and Google in the cloud.
+- **Five engines** — Whisper (MLX) and GigaAM v4 locally, so audio stays on your machine; Groq, OpenAI and Google in the cloud.
 - **Pick the machine** — recognition runs on any connected BB machine. With a key from Env Catalog, cloud dictation runs on the BB server even when that machine is offline.
 - **Term vocabulary** — garbled names are repaired by matching consonant skeletons, so "Mail X" becomes MLX.
 - **Optional AI pass** — strict term repair or contextual editing, automatic or on demand with **Improve / Undo** (`Mod+Shift+U`).

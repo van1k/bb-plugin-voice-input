@@ -6,7 +6,7 @@ export const zh: Dictionary = {
 
   engines: {
     whisper: { title: "Whisper (MLX)", hint: "多语种，能保住工具名称。默认选项。" },
-    gigaam: { title: "GigaAM v3", hint: "俄语识别带标点，速度最快。拉丁字母名称会写错，靠词表纠正。" },
+    gigaam: { title: "GigaAM v4", hint: "俄语识别带标点，速度最快。拉丁字母名称会写错，靠词表纠正。" },
     groq: { title: "Groq（云端）", hint: "whisper-large-v3-turbo。无需安装且很快；音频会离开本机。" },
     openai: { title: "OpenAI（云端）", hint: "gpt-4o-transcribe。无需安装；音频会离开本机。" },
     google: { title: "Google（云端）", hint: "gemini-3.5-transcribe。无需安装；音频会离开本机。" },

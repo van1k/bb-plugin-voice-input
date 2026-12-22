@@ -6,7 +6,7 @@ export const ja: Dictionary = {
 
   engines: {
     whisper: { title: "Whisper (MLX)", hint: "多言語対応で、ツール名も崩しません。既定の選択肢です。" },
-    gigaam: { title: "GigaAM v3", hint: "句読点つきのロシア語認識で最速。ラテン文字の名前は崩れますが、用語集が直します。" },
+    gigaam: { title: "GigaAM v4", hint: "句読点つきのロシア語認識で最速。ラテン文字の名前は崩れますが、用語集が直します。" },
     groq: { title: "Groq（クラウド）", hint: "whisper-large-v3-turbo。導入不要で非常に高速ですが、音声は端末の外へ出ます。" },
     openai: { title: "OpenAI（クラウド）", hint: "gpt-4o-transcribe。導入不要ですが、音声は端末の外へ出ます。" },
     google: { title: "Google（クラウド）", hint: "gemini-3.5-transcribe。導入不要ですが、音声は端末の外へ出ます。" },

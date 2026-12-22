@@ -3,7 +3,7 @@
 Dictation in BB runs on a machine you choose or through a cloud provider. If recognition fails, the original composer can offer to retry or download the recording from temporary browser memory.
 
 - **Pick the machine.** Recognition runs where you point it: the Mac with the models, or any connected machine when the cloud engines are enough.
-- **Five engines.** Whisper (MLX) and GigaAM v3 run locally, so audio never leaves your machine. Groq, OpenAI and Google run in the cloud and need only an API key. Switch engines with one click.
+- **Five engines.** Whisper (MLX) and GigaAM v4 run locally, so audio never leaves your machine. Groq, OpenAI and Google run in the cloud and need only an API key. Switch engines with one click.
 - **Continuous multi-tab dictation.** Recording stays active while you navigate between threads, files, or settings. An in-place waveform bar tracks your speech, and the transcript is delivered directly to the chat where recording started.
 - **A term vocabulary.** List the names you use — tools, products, people. Garbled spellings are repaired by matching consonant skeletons, so "Mail X" becomes MLX without listing every variant.
 - **An optional AI correction pass.** Choose strict vocabulary repair or opt-in contextual editing. Improve and Undo edit just the last dictated fragment on demand. Works with any OpenAI-compatible endpoint; Groq, OpenCode Zen and OpenAI are preset.

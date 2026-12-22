@@ -6,7 +6,7 @@ export const ru: Dictionary = {
 
   engines: {
     whisper: { title: "Whisper (MLX)", hint: "Многоязычный, держит названия инструментов. Выбор по умолчанию." },
-    gigaam: { title: "GigaAM v3", hint: "Русский с пунктуацией, самый быстрый. Латиницу коверкает — лечит словарь." },
+    gigaam: { title: "GigaAM v4", hint: "Русский с пунктуацией, самый быстрый. Латиницу коверкает — лечит словарь." },
     groq: { title: "Groq (облако)", hint: "whisper-large-v3-turbo. Ставить нечего, очень быстро; аудио уходит наружу." },
     openai: { title: "OpenAI (облако)", hint: "gpt-4o-transcribe. Ставить нечего; аудио уходит наружу." },
     google: { title: "Google (облако)", hint: "gemini-3.5-transcribe. Ставить нечего; аудио уходит наружу." },

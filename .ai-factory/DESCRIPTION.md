@@ -19,7 +19,7 @@ sources:
 
 The BB plugin `bb-plugin-voice-input` (version 0.2.24, MIT license) adds voice input to BB chat. The browser records speech, the selected recognition machine (BB host) turns it into text, and the plugin inserts the result into the composer draft.
 
-- **Recognition engines:** local Whisper (`mlx-whisper`) and GigaAM v3; cloud Groq, OpenAI and Google Gemini (`src/contract.ts`, `ENGINE_IDS`).
+- **Recognition engines:** local Whisper (`mlx-whisper`) and GigaAM v4; cloud Groq, OpenAI and Google Gemini (`src/contract.ts`, `ENGINE_IDS`).
 - **Text processing:** a hint built from the term vocabulary, deterministic term repair and cleanup, an optional AI pass in `terms` or `intent` mode (automatic or via the Improve / Undo button).
 - **BB integration:** the `local-voice` AI service, the plugin settings page, composer actions (`Mod+Shift+U`), and the `bb voice-input` CLI command group.
 - **Interface languages:** 8 dictionaries (en, ru, pt, es, de, fr, zh, ja); the speech language is a separate setting.

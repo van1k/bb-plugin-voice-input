@@ -1,7 +1,7 @@
-"""Движки распознавания: Whisper (MLX) и GigaAM v3.
+"""Движки распознавания: Whisper (MLX) и GigaAM v4.
 
 Whisper — многоязычный и быстрый на Apple Silicon. GigaAM — русский от Сбера,
-в варианте v3_e2e_rnnt даёт пунктуацию и нормализацию из коробки, но
+в варианте v4_rnnt даёт пунктуацию и нормализацию из коробки, но
 `transcribe` принимает не больше 25 секунд, поэтому длинное аудио режется
 здесь по паузам.
 """
@@ -13,7 +13,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-GIGAAM_MODEL = "v3_e2e_rnnt"
+GIGAAM_MODEL = "v4_rnnt"
 GIGAAM_CHUNK_SECONDS = 22.0
 GIGAAM_SAMPLE_RATE = 16000
 
@@ -65,7 +65,7 @@ class WhisperEngine:
 
 
 class GigaamEngine:
-    """GigaAM v3 end-to-end: русский с пунктуацией, длинное аудио режем сами.
+    """GigaAM v4 end-to-end: русский с пунктуацией, длинное аудио режем сами.
 
     На Apple Silicon модель считается на GPU через MPS. Не все операции RNNT
     там реализованы, поэтому при сбое движок один раз откатывается на CPU и
@@ -110,7 +110,7 @@ class GigaamEngine:
     def _transcribe_chunk(self, model, chunk: Path) -> str:
         """Один кусок. Сбой на MPS переводит движок на CPU и повторяет попытку."""
         try:
-            return str(model.transcribe(str(chunk))).strip()
+            return _e2e_text(model, chunk)
         except (NotImplementedError, RuntimeError):
             if self._device != "mps":
                 raise
@@ -118,7 +118,7 @@ class GigaamEngine:
 
             self._model = gigaam.load_model(GIGAAM_MODEL, device="cpu", fp16_encoder=False)
             self._device = "cpu"
-            return str(self._model.transcribe(str(chunk))).strip()
+            return _e2e_text(self._model, chunk)
 
     def transcribe(self, request: TranscriptionRequest) -> str:
         model = self._ensure_model()
@@ -190,6 +190,11 @@ class GigaamEngine:
                 start += limit
             result.append((start, end))
         return result
+
+
+def _e2e_text(model, chunk: Path) -> str:
+    """v4 отдаёт две головы; нужна e2e, с пунктуацией и нормализацией."""
+    return model.transcribe(str(chunk))["e2e"].text.strip()
 
 
 def _to_wav(source: Path) -> Path:
