@@ -28,6 +28,7 @@ import { failedItemMatches, voiceScopeKey, type RecoveryReason } from "../module
 import {
   RecordingRecovery, recoveryMessage, type FailedTranscriptionView, type RecoveryAudio,
 } from "../modules/dictation/ui/recording-recovery.ts";
+import { closeCue, playStartCue, playStopCue, unlockCue } from "../modules/dictation/ui/recording-cue.ts";
 import { IndexedDbRecordingStore, RecordingAutosave, type RecordingStore } from "../modules/dictation/ui/recording-store.ts";
 
 export type VoiceRecordingState = "idle" | "recording" | "transcribing" | "error";
@@ -319,6 +320,7 @@ export class GlobalVoiceSession {
       return false;
     }
 
+    playStartCue();
     const generation = ++this.recordingGeneration;
     this.behavior = readDictationBehavior();
     this.forceSendPending = false;
@@ -353,6 +355,7 @@ export class GlobalVoiceSession {
       }
 
       this.mediaStream = stream;
+      unlockCue();
       this.mimeType = resolveAudioMimeType();
 
       try {
@@ -736,6 +739,7 @@ export class GlobalVoiceSession {
     const customTranscribeFn = typeof options === "function" ? options : options?.transcribeFn;
     const explicitForceSend = typeof options === "object" && options !== null && options.forceSend === true;
 
+    playStopCue();
     const currentTarget = this.snapshot.target;
     const recorder = this.mediaRecorder;
     const duration = this.getDurationMs();
@@ -1025,6 +1029,7 @@ export class GlobalVoiceSession {
   }
 
   public cancelRecording() {
+    closeCue();
     this.autosave?.discard();
     this.autosave = null;
     this.finalAbort?.abort();

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4 — 2026-12-23
+
+- Play a short sound when a recording starts and when it ends.
+- Ask before deleting a recording longer than a minute.
+
 ## 0.3.3 — 2026-12-23
 
 - Bring an interrupted recording back within 12 seconds instead of up to a minute.
