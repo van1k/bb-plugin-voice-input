@@ -290,6 +290,50 @@ test("a recording that reaches the transfer limit finishes and is recognized", a
   assert.equal(getDraft(), "long speech");
 });
 
+test("cancelling asks first only when the recording is longer than a minute", async (t) => {
+  setupDom(t);
+  const session = new GlobalVoiceSession(memoryStore().store);
+  const setDuration = (durationMs: number) =>
+    (session as unknown as { updateSnapshot(patch: object): void }).updateSnapshot({ durationMs });
+  const start = testRecording(t, session);
+  await start();
+  setDuration(59_000);
+  session.requestCancel();
+  assert.equal(session.getSnapshot().state, "idle");
+  await start();
+  setDuration(61_000);
+  session.requestCancel();
+  assert.equal(session.getSnapshot().state, "recording");
+  assert.equal(session.getSnapshot().confirmingCancel, true);
+  session.keepRecording();
+  assert.equal(session.getSnapshot().state, "recording");
+  session.requestCancel();
+  session.cancelRecording();
+  assert.equal(session.getSnapshot().state, "idle");
+  assert.equal(session.getSnapshot().confirmingCancel, false);
+});
+
+test("the bar asks before deleting a long recording and both answers work", (t) => {
+  const { doc, win, onCleanup } = setupDom(t, `<div data-app-composer><div data-promptbox><div data-promptbox-action-row></div></div></div>`);
+  const controller = new win.AbortController();
+  const dispose = mountVoiceInputInterceptor({ signal: controller.signal });
+  onCleanup(() => { globalVoiceSession.cancelRecording(); controller.abort(); dispose(); });
+  const session = globalVoiceSession as unknown as { updateSnapshot(patch: object): void };
+  session.updateSnapshot({ state: "recording", target, durationMs: 90_000 });
+  const press = (selector: string) => doc.querySelector<HTMLElement>(selector)!
+    .dispatchEvent(new win.MouseEvent("pointerdown", { bubbles: true, cancelable: true }));
+  const question = () => doc.querySelector<HTMLElement>("#bb-voice-cancel-question")!.style.display;
+  assert.equal(question(), "none");
+  press("#bb-voice-cancel-btn");
+  assert.equal(question(), "flex");
+  press("#bb-voice-cancel-question button:first-of-type");
+  assert.equal(question(), "none");
+  assert.equal(globalVoiceSession.getSnapshot().state, "recording");
+  globalVoiceSession.requestCancel();
+  press("#bb-voice-cancel-question button:last-of-type");
+  assert.equal(globalVoiceSession.getSnapshot().state, "idle");
+});
+
 test("an hour of speech fits into one BB host RPC payload", async (t) => {
   setupDom(t);
   const session = new GlobalVoiceSession();

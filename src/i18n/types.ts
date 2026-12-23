@@ -186,6 +186,9 @@ export type Dictionary = {
     chat: string;
     newChat: string;
     cancelRecording: string;
+    cancelQuestion: string;
+    cancelKeep: string;
+    cancelDelete: string;
     finishRecording: string;
     transcribing: string;
     transcribingAndSending: string;

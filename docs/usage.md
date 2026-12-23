@@ -32,6 +32,10 @@ The original composer offers **Retry**, **Download**, and **Dismiss** when recog
 
 A running recording is saved to browser storage every few seconds. Failed and interrupted recordings stay there after a reload or a crash and return as cards in their chat, until recognition succeeds or you dismiss them. A recording that reaches 22 MiB finishes and goes to recognition by itself.
 
+## Cancel a Recording
+
+The cross, `Escape` and an interrupted hotkey delete a recording shorter than a minute at once. A longer one keeps going while the bar asks whether to delete it.
+
 ## Stop on Silence
 
 The `silenceStopSeconds` setting (default `0` — off) stops recording after a pause of the given length. The interface offers 1, 1.5, 2, 2.5, 3 and 5 seconds.

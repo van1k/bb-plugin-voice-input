@@ -49,6 +49,7 @@ export interface VoiceSessionSnapshot {
   error: string | null;
   sendingPending?: boolean;
   retrying?: boolean;
+  confirmingCancel?: boolean;
   failedJobs: readonly FailedTranscriptionView[];
 }
 
@@ -151,6 +152,7 @@ const AUDIO_BITS_PER_SECOND = 32_000;
 const MAX_RECORDING_BYTES = 22 * 1024 * 1024;
 // A recording still being written elsewhere is refreshed every few seconds.
 const RESTORE_AFTER_IDLE_MS = 12_000;
+const CONFIRM_CANCEL_AFTER_MS = 60_000;
 
 function audioExtension(mimeType: string): string {
   if (mimeType.includes("mp4")) return "m4a";
@@ -220,7 +222,8 @@ export class GlobalVoiceSession {
   };
 
   private updateSnapshot(patch: Partial<VoiceSessionSnapshot>) {
-    this.snapshot = { ...this.snapshot, ...patch };
+    const closed = patch.state === undefined ? {} : { confirmingCancel: false };
+    this.snapshot = { ...this.snapshot, ...closed, ...patch };
     for (const listener of this.listeners) {
       listener();
     }
@@ -1009,6 +1012,16 @@ export class GlobalVoiceSession {
     void this.autosave?.flush(this.getDurationMs());
     this.autosave = null;
     this.cancelRecording();
+  }
+
+  /** A user's cancel: long recordings go on until the deletion is confirmed. */
+  public requestCancel() {
+    if (this.snapshot.durationMs < CONFIRM_CANCEL_AFTER_MS) this.cancelRecording();
+    else this.updateSnapshot({ confirmingCancel: !this.snapshot.confirmingCancel });
+  }
+
+  public keepRecording() {
+    this.updateSnapshot({ confirmingCancel: false });
   }
 
   public cancelRecording() {

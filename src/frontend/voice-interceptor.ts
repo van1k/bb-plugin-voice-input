@@ -289,6 +289,7 @@ export function mountVoiceInputInterceptor({ signal }: { signal?: AbortSignal } 
   let timerElement: HTMLElement | null = null;
   let confirmBtnElement: HTMLButtonElement | null = null;
   let cancelBtnElement: HTMLButtonElement | null = null;
+  let cancelQuestionElement: HTMLElement | null = null;
   let badgeElement: HTMLButtonElement | null = null;
   let badgeLabel: HTMLElement | null = null;
   let lastBadgeVisible: boolean | null = null;
@@ -419,7 +420,7 @@ export function mountVoiceInputInterceptor({ signal }: { signal?: AbortSignal } 
       return await globalVoiceSession.startRecording(target, composer ?? undefined);
     },
     stopRecording: (opts) => globalVoiceSession.stopAndTranscribe(opts),
-    cancelRecording: () => globalVoiceSession.cancelRecording(),
+    cancelRecording: () => globalVoiceSession.requestCancel(),
     insertSpace: (root) => {
       try {
         const composer = manualImprovement.getComposerForElement(root);
@@ -447,7 +448,7 @@ export function mountVoiceInputInterceptor({ signal }: { signal?: AbortSignal } 
     getSessionState: () => globalVoiceSession.getSnapshot().state,
     stopRecording: (opts) => globalVoiceSession.stopAndTranscribe(opts),
     requestSendAfterTranscription: () => globalVoiceSession.requestSendAfterTranscription(),
-    cancelRecording: () => globalVoiceSession.cancelRecording(),
+    cancelRecording: () => globalVoiceSession.requestCancel(),
     focusComposer,
   });
   // Пока клавишу держат, человек сам решает, когда закончить: тишина не в счёт.
@@ -455,7 +456,7 @@ export function mountVoiceInputInterceptor({ signal }: { signal?: AbortSignal } 
 
   const applyPttAction = (action: "start" | "stop" | "cancel" | "none") => {
     if (action === "cancel") {
-      if (globalVoiceSession.getSnapshot().state === "recording") globalVoiceSession.cancelRecording();
+      if (globalVoiceSession.getSnapshot().state === "recording") globalVoiceSession.requestCancel();
       return;
     }
     if (action === "start") {
@@ -601,6 +602,38 @@ export function mountVoiceInputInterceptor({ signal }: { signal?: AbortSignal } 
   document.addEventListener("click", handleMicTrigger, { capture: true, signal });
 
   // Создание DOM-элементов панели один раз
+  const createCancelQuestion = () => {
+    const row = document.createElement("div");
+    row.id = "bb-voice-cancel-question";
+    row.setAttribute("role", "alertdialog");
+    row.setAttribute("aria-label", words().voice.cancelQuestion);
+    row.style.cssText = `position:absolute;inset:0;z-index:1;display:none;align-items:center;gap:8px;padding:0 8px 0 16px;border-radius:inherit;background:var(--card,#ffffff);box-shadow:inset 0 0 0 1px rgba(239,68,68,0.45);`;
+    const question = document.createElement("span");
+    question.textContent = words().voice.cancelQuestion;
+    question.style.cssText = `flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:500;`;
+    row.appendChild(question);
+    const addButton = (label: string, colors: string, action: () => void) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.style.cssText = `height:34px;padding:0 12px;flex-shrink:0;border:none;border-radius:9999px;font-size:13px;font-weight:600;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;${colors}`;
+      const press = (event: Event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        if (!isLeftoverClick(event)) action();
+      };
+      button.addEventListener("pointerdown", press, { capture: true });
+      button.addEventListener("click", press, { capture: true });
+      row.appendChild(button);
+    };
+    addButton(words().voice.cancelKeep, "background:var(--secondary,#f4f4f5);color:var(--secondary-foreground,#18181b);",
+      () => globalVoiceSession.keepRecording());
+    addButton(words().voice.cancelDelete, "background:#ef4444;color:#ffffff;",
+      () => globalVoiceSession.cancelRecording());
+    return row;
+  };
+
   const createBarElement = () => {
     const bar = document.createElement("div");
     bar.id = "bb-voice-active-bar";
@@ -626,7 +659,7 @@ export function mountVoiceInputInterceptor({ signal }: { signal?: AbortSignal } 
       setTimeout(() => {
         isCanceling = false;
       }, 800);
-      globalVoiceSession.cancelRecording();
+      globalVoiceSession.requestCancel();
     };
     cancelBtn.addEventListener("pointerdown", handleCancel, { capture: true });
     cancelBtn.addEventListener("click", handleCancel, { capture: true });
@@ -716,6 +749,8 @@ export function mountVoiceInputInterceptor({ signal }: { signal?: AbortSignal } 
     confirmBtn.addEventListener("click", handleConfirm, { capture: true });
     confirmBtnElement = confirmBtn;
     bar.appendChild(confirmBtn);
+    cancelQuestionElement = createCancelQuestion();
+    bar.appendChild(cancelQuestionElement);
 
     return bar;
   };
@@ -768,6 +803,7 @@ export function mountVoiceInputInterceptor({ signal }: { signal?: AbortSignal } 
         timerElement = null;
         confirmBtnElement = null;
         cancelBtnElement = null;
+        cancelQuestionElement = null;
         badgeElement = null;
         badgeLabel = null;
         lastBadgeVisible = null;
@@ -846,6 +882,8 @@ export function mountVoiceInputInterceptor({ signal }: { signal?: AbortSignal } 
       cancelBtn.title = words().voice.cancelRecording;
       cancelBtn.setAttribute("aria-label", words().voice.cancelRecording);
     }
+
+    if (cancelQuestionElement) cancelQuestionElement.style.display = snapshot.confirmingCancel ? "flex" : "none";
 
     const canQueueSend = isTranscribing && globalVoiceSession.canQueueSend();
     const isSendQueued = canQueueSend && snapshot.sendingPending === true;
@@ -1053,17 +1091,21 @@ export function mountVoiceInputInterceptor({ signal }: { signal?: AbortSignal } 
   let lastSessionState: string = "idle";
   let lastTargetId: string = "";
   let lastSendingPending = false;
+  let lastConfirmingCancel = false;
 
   const onSessionChange = () => {
     const snapshot = globalVoiceSession.getSnapshot();
     const targetId = `${snapshot.target?.kind}:${snapshot.target?.threadId ?? ""}:${snapshot.target?.threadTitle ?? ""}`;
     const sendingPending = snapshot.sendingPending === true;
+    const confirmingCancel = snapshot.confirmingCancel === true;
 
     // Запускаем пересчёт DOM только при смене статуса сессии или целевого чата
-    if (snapshot.state !== lastSessionState || targetId !== lastTargetId || sendingPending !== lastSendingPending) {
+    if (snapshot.state !== lastSessionState || targetId !== lastTargetId || sendingPending !== lastSendingPending ||
+      confirmingCancel !== lastConfirmingCancel) {
       lastSessionState = snapshot.state;
       lastTargetId = targetId;
       lastSendingPending = sendingPending;
+      lastConfirmingCancel = confirmingCancel;
 
       if (snapshot.state !== "idle") {
         if (syncIntervalId === null) {
