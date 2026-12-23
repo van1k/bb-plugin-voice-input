@@ -669,7 +669,7 @@ export function mountVoiceInputInterceptor({ signal }: { signal?: AbortSignal } 
     // Центр: волна + таймер + бейдж
     const center = document.createElement("div");
     center.id = "bb-voice-center-wrap";
-    center.style.cssText = `position:relative;display:flex;min-width:0;flex:1;align-items:center;height:28px;gap:8px;`;
+    center.style.cssText = `position:relative;display:flex;min-width:0;flex:1;align-items:center;height:100%;max-height:44px;gap:8px;`;
 
     canvasElement = document.createElement("canvas");
     canvasElement.style.cssText = `flex:1;height:100%;display:block;min-width:40px;-webkit-mask-image:linear-gradient(to right, transparent 0%, black 48px);mask-image:linear-gradient(to right, transparent 0%, black 48px);`;
@@ -800,6 +800,10 @@ export function mountVoiceInputInterceptor({ signal }: { signal?: AbortSignal } 
         canvasElement = null;
         spinnerElement = null;
         cachedCtx = null;
+        // The next recording gets a new canvas: remembered sizes would leave its bitmap at 300x150.
+        cssWidth = 0;
+        cssHeight = 0;
+        bars.length = 0;
         timerElement = null;
         confirmBtnElement = null;
         cancelBtnElement = null;
@@ -1015,7 +1019,7 @@ export function mountVoiceInputInterceptor({ signal }: { signal?: AbortSignal } 
               updateCanvasDimensions();
             }
           } else if (barElement && barElement.parentElement !== document.body) {
-            barElement.style.cssText = `position:fixed;bottom:24px;right:24px;z-index:99999;background:var(--card,#ffffff);color:var(--card-foreground,#09090b);border-radius:9999px;display:flex;align-items:center;justify-content:space-between;padding:4px 14px;gap:10px;box-shadow:0 10px 25px -5px rgba(0,0,0,0.3);border:1px solid rgba(239,68,68,0.4);min-width:260px;`;
+            barElement.style.cssText = `position:fixed;bottom:24px;right:24px;z-index:99999;background:var(--card,#ffffff);color:var(--card-foreground,#09090b);border-radius:9999px;display:flex;align-items:center;justify-content:space-between;height:48px;padding:4px 14px;gap:10px;box-shadow:0 10px 25px -5px rgba(0,0,0,0.3);border:1px solid rgba(239,68,68,0.4);min-width:260px;`;
             document.body.appendChild(barElement);
             updateCanvasDimensions();
           }

@@ -269,8 +269,9 @@ export class GlobalVoiceSession {
       sumSquares += centered * centered;
     }
     const rms = Math.sqrt(sumSquares / len);
-    const boosted = Math.max(0, rms - 0.005) * 8;
-    return Math.min(1, Math.max(0.08, boosted ** 0.65));
+    // Ordinary phone speech has a median RMS near 0.02: the curve lifts it to about 40% of the height.
+    const boosted = Math.max(0, rms - 0.004) * 5;
+    return Math.min(1, Math.max(0.08, boosted ** 0.4));
   };
 
   /** Пока возвращает true (например, клавиша диктовки зажата), тишина запись не останавливает. */

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.6 — 2026-12-23
+
+- Draw the volume wave in full height and centered on every recording: from the second one on it was squeezed to the top edge.
+- Make the wave taller and lift quiet speech.
+
 ## 0.3.5 — 2026-12-23
 
 - Open the microphone after the start sound, so the sound no longer stutters.

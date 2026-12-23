@@ -334,6 +334,21 @@ test("the bar asks before deleting a long recording and both answers work", (t) 
   assert.equal(globalVoiceSession.getSnapshot().state, "idle");
 });
 
+test("the second recording draws its wave on a canvas of the right size", (t) => {
+  const { win, doc, onCleanup } = setupDom(t, `<div data-app-composer><div data-promptbox><div data-promptbox-action-row></div></div></div>`);
+  win.HTMLCanvasElement.prototype.getBoundingClientRect = () => ({ width: 210, height: 44 }) as DOMRect;
+  const controller = new win.AbortController();
+  const dispose = mountVoiceInputInterceptor({ signal: controller.signal });
+  onCleanup(() => { globalVoiceSession.cancelRecording(); controller.abort(); dispose(); });
+  const session = globalVoiceSession as unknown as { updateSnapshot(patch: object): void };
+  for (let recording = 1; recording <= 2; recording++) {
+    session.updateSnapshot({ state: "recording", target, durationMs: 0 });
+    const canvas = doc.querySelector<HTMLCanvasElement>("#bb-voice-center-wrap canvas")!;
+    assert.deepEqual([canvas.width, canvas.height], [210, 44], `recording ${recording}`);
+    globalVoiceSession.cancelRecording();
+  }
+});
+
 test("an hour of speech fits into one BB host RPC payload", async (t) => {
   setupDom(t);
   const session = new GlobalVoiceSession();
