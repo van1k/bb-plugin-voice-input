@@ -208,7 +208,6 @@ export const fr: Dictionary = {
     errorDismiss: "Fermer",
     errorWillSend: "Envoi demandé",
     recoveryAvailable: "Enregistrement disponible",
-    recoveryFull: "La limite de récupération est atteinte. Cet enregistrement n’a pas été conservé. Téléchargez ou fermez un enregistrement précédent pour libérer de la place.",
     failedInChat: (name, reason) => `Échec de la transcription dans « ${name} » : ${reason}`,
     badgeLabel: (title) => `Vers le chat : "${title}"`,
     badgeTitle: (title) => `Enregistrement pour le chat "${title}". Cliquez pour y revenir.`,

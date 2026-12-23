@@ -197,7 +197,6 @@ export type Dictionary = {
     errorDismiss: string;
     errorWillSend: string;
     recoveryAvailable: string;
-    recoveryFull: string;
     failedInChat: (name: string, reason: string) => string;
     badgeLabel: (title: string) => string;
     badgeTitle: (title: string) => string;

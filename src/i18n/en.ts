@@ -208,7 +208,6 @@ export const en: Dictionary = {
     errorDismiss: "Dismiss",
     errorWillSend: "Send requested",
     recoveryAvailable: "Recording available",
-    recoveryFull: "The recovery limit was reached. This recording was not kept. Download or dismiss an earlier recording to make room.",
     failedInChat: (name, reason) => `Transcription failed in “${name}”: ${reason}`,
     badgeLabel: (title) => `To chat: "${title}"`,
     badgeTitle: (title) => `Recording for chat "${title}". Click to go back to it.`,

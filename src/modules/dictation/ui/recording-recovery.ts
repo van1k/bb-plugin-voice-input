@@ -1,13 +1,14 @@
 import type { ComposerDestination } from "../../../frontend/composer-delivery.ts";
 import type { TranscribeFunction, VoiceTarget } from "../../../frontend/global-voice-session.ts";
 import { words } from "../../../frontend/words.ts";
-import { hasRecoveryCapacity, type RecoveryPlace, type RecoveryReason } from "../models/recovery.ts";
+import { type RecoveryPlace, type RecoveryReason } from "../models/recovery.ts";
 
 export type RecoveryAudio = {
   blob: Blob;
   mimeType: string;
   filename: string;
   durationMs: number;
+  storedId: string | null;
 };
 
 type FailedTranscription = RecoveryPlace & {
@@ -42,11 +43,12 @@ export class RecordingRecovery {
       ({ id, scopeKey, composerKey, reason, sizeBytes, durationMs: audio.durationMs, sendPending }));
   }
 
-  save(clip: Omit<FailedTranscription, "id" | "createdAt" | "sizeBytes">): boolean {
-    const sizeBytes = clip.audio.blob.size;
-    if (!hasRecoveryCapacity(this.clips, sizeBytes)) return false;
-    this.clips.push({ ...clip, sizeBytes, id: this.nextId++, createdAt: Date.now() });
-    return true;
+  save(clip: Omit<FailedTranscription, "id" | "createdAt" | "sizeBytes">) {
+    this.clips.push({ ...clip, sizeBytes: clip.audio.blob.size, id: this.nextId++, createdAt: Date.now() });
+  }
+
+  hasStored(storedId: string): boolean {
+    return this.clips.some((clip) => clip.audio.storedId === storedId);
   }
 
   get(id: number) {
@@ -82,7 +84,7 @@ export class RecordingRecovery {
       link.click();
     } finally {
       link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1_000);
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
     }
     return true;
   }

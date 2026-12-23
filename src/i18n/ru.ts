@@ -208,7 +208,6 @@ export const ru: Dictionary = {
     errorDismiss: "Закрыть",
     errorWillSend: "Запрошена отправка",
     recoveryAvailable: "Запись доступна",
-    recoveryFull: "Достигнут лимит хранения. Эта запись не сохранена. Скачайте или закройте одну из предыдущих записей.",
     failedInChat: (name, reason) => `Не удалось распознать запись в «${name}»: ${reason}`,
     badgeLabel: (title) => `В чат: «${title}»`,
     badgeTitle: (title) => `Запись идёт для чата «${title}». Нажмите, чтобы вернуться в него.`,

@@ -4,11 +4,14 @@ import { JSDOM } from "jsdom";
 import type { PluginComposerApi } from "@get-bb/plugin-sdk/app";
 import { GlobalVoiceSession, globalVoiceSession } from "../src/frontend/global-voice-session.ts";
 import { manualImprovement } from "../src/frontend/manual-improvement.ts";
+import { RecordingRecovery } from "../src/modules/dictation/ui/recording-recovery.ts";
+import type { RecordingStore, StoredRecording } from "../src/modules/dictation/ui/recording-store.ts";
 import { mountVoiceInputInterceptor } from "../src/frontend/voice-interceptor.ts";
-import { hasRecoveryCapacity } from "../src/modules/dictation/models/recovery.ts";
 
 class FakeMediaRecorder {
   static isTypeSupported() { return true; }
+  static lastOptions: MediaRecorderOptions | undefined;
+  constructor(_stream: unknown, options?: MediaRecorderOptions) { FakeMediaRecorder.lastOptions = options; }
   state: "inactive" | "recording" = "inactive";
   ondataavailable: ((event: { data: Blob }) => void) | null = null;
   onerror: (() => void) | null = null;
@@ -191,7 +194,7 @@ test("recovery state does not retain RPC error details", async (t) => {
   assert.doesNotMatch(JSON.stringify(session.getFailedJobs()), /PRIVATE_PROVIDER_DETAIL/);
 });
 
-test("recovery retains at most five recordings and never evicts an earlier clip silently", async (t) => {
+test("recovery keeps every failed recording of the session", async (t) => {
   setupDom(t);
   const session = new GlobalVoiceSession();
   const start = testRecording(t, session);
@@ -199,14 +202,101 @@ test("recovery retains at most five recordings and never evicts an earlier clip 
     await start();
     await session.stopAndTranscribe(async () => ({ ok: false, text: "", error: "offline" }));
   }
-  assert.deepEqual(session.getFailedJobs().map(({ id }) => id), [1, 2, 3, 4, 5]);
+  assert.deepEqual(session.getFailedJobs().map(({ id }) => id), [1, 2, 3, 4, 5, 6]);
 });
 
-test("recovery byte budget includes every retained recording", () => {
-  const mb = 1024 * 1024;
-  assert.equal(hasRecoveryCapacity([{ sizeBytes: 16 * mb }], 8 * mb), true);
-  assert.equal(hasRecoveryCapacity([{ sizeBytes: 16 * mb }], 8 * mb + 1), false);
-  assert.equal(hasRecoveryCapacity([], 25 * mb), false);
+test("a failed recording is always kept, however large or numerous", () => {
+  const recovery = new RecordingRecovery();
+  const clip = { scopeKey: "", composerKey: null, target: null, baseline: null, reason: "failed" as const,
+    sendPending: false, passiveAutoSend: false,
+    audio: { blob: { size: 40 * 1024 * 1024 } as Blob, mimeType: "audio/webm", filename: "recording.webm", durationMs: 1 } };
+  for (let i = 0; i < 7; i++) recovery.save(clip);
+  assert.equal(recovery.views().length, 7);
+});
+
+function memoryStore() {
+  const rows = new Map<string, StoredRecording>();
+  const store: RecordingStore = {
+    async append(meta, seq, bytes) {
+      const chunks = rows.get(meta.id)?.chunks ?? [];
+      chunks[seq] = bytes;
+      rows.set(meta.id, { ...meta, chunks });
+    },
+    async remove(id) { rows.delete(id); },
+    async loadAll() { return [...rows.values()]; },
+  };
+  return { rows, store };
+}
+
+const settled = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+test("a failed recording comes back after a page reload and leaves storage once dismissed", async (t) => {
+  setupDom(t);
+  const { rows, store } = memoryStore();
+  let now = 10_000;
+  t.mock.method(Date, "now", () => now);
+  const before = new GlobalVoiceSession(store);
+  await before.startRecording(target);
+  now += 6_000;
+  await before.stopAndTranscribe(async () => ({ ok: false, text: "", error: "offline" }));
+  await settled();
+  assert.equal(rows.size, 1);
+
+  now += 60_000;
+  const after = new GlobalVoiceSession(store);
+  await after.restoreSavedRecordings(new AbortController().signal);
+  const [restored] = after.getFailedJobs();
+  assert.equal(restored?.scopeKey, "thread:thr_err");
+  assert.ok(restored.sizeBytes > 0);
+  await after.restoreSavedRecordings(new AbortController().signal);
+  assert.equal(after.getFailedJobs().length, 1);
+  after.dismissFailedTranscription(restored.id);
+  await settled();
+  assert.equal(rows.size, 0);
+});
+
+test("suspending keeps the stored audio, cancelling and success erase it", async (t) => {
+  setupDom(t);
+  const { composer, getDraft } = fakeComposer("thr_err");
+  const { rows, store } = memoryStore();
+  const session = new GlobalVoiceSession(store);
+  const start = testRecording(t, session, composer);
+  await start();
+  session.suspendRecording();
+  await settled();
+  assert.equal(rows.size, 1);
+  rows.clear();
+  await start();
+  session.cancelRecording();
+  await settled();
+  assert.equal(rows.size, 0);
+  await start();
+  await session.stopAndTranscribe(async () => ({ ok: true, text: "done", error: null }));
+  await settled();
+  assert.equal(getDraft(), "done");
+  assert.equal(rows.size, 0);
+});
+
+test("a recording that reaches the transfer limit finishes and is recognized", async (t) => {
+  setupDom(t);
+  const { composer, getDraft } = fakeComposer("thr_err");
+  const session = new GlobalVoiceSession(memoryStore().store);
+  session.setTranscribeFn(async () => ({ ok: true, text: "long speech", error: null }));
+  await testRecording(t, session, composer)();
+  const internals = session as unknown as { recordedBytes: number; mediaRecorder: FakeMediaRecorder };
+  internals.recordedBytes = 22 * 1024 * 1024;
+  internals.mediaRecorder.ondataavailable?.({ data: new Blob(["x"]) });
+  await settled();
+  assert.equal(getDraft(), "long speech");
+});
+
+test("an hour of speech fits into one BB host RPC payload", async (t) => {
+  setupDom(t);
+  const session = new GlobalVoiceSession();
+  await testRecording(t, session)();
+  const bitrate = FakeMediaRecorder.lastOptions?.audioBitsPerSecond ?? Infinity;
+  assert.ok((bitrate / 8) * 3600 * (4 / 3) < 32 * 1024 * 1024);
+  session.cancelRecording();
 });
 
 test("native Send in a different composer remains untouched", (t) => {
@@ -313,6 +403,7 @@ test("downloadFailedTranscription triggers audio file download and keeps item un
     return el;
   });
 
+  t.mock.timers.enable({ apis: ["setTimeout"] });
   assert.equal(session.downloadFailedTranscription(failed.id), true);
   assert.ok(createdBlob);
   assert.match(clickedDownload, /^voice-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\.webm$/);

@@ -14,13 +14,14 @@ export function mountRecorderLifecycle({ signal }: { signal?: AbortSignal } = {}
   const unsubscribe = subscribeDictationSettings(() => {
     const next = getDictationGeneration();
     if (ready && next !== generation) {
-      globalVoiceSession.cancelRecording();
+      globalVoiceSession.suspendRecording();
       manualImprovement.clearTracking();
     }
     generation = next;
     ready = getDictationSettings().ready;
   });
   void loadDictationSettings(controller.signal);
+  void globalVoiceSession.restoreSavedRecordings(controller.signal);
   let disposed = false;
   const dispose = () => {
     if (disposed) return;
@@ -29,7 +30,7 @@ export function mountRecorderLifecycle({ signal }: { signal?: AbortSignal } = {}
     signal?.removeEventListener("abort", dispose);
     unsubscribe();
     disposeInterceptor();
-    globalVoiceSession.cancelRecording();
+    globalVoiceSession.suspendRecording();
     globalVoiceSession.clearFailedTranscriptions();
     manualImprovement.clearTracking();
     resetDictationSettings();

@@ -208,7 +208,6 @@ export const de: Dictionary = {
     errorDismiss: "Schließen",
     errorWillSend: "Senden angefordert",
     recoveryAvailable: "Aufnahme verfügbar",
-    recoveryFull: "Das Wiederherstellungslimit ist erreicht. Diese Aufnahme wurde nicht behalten. Lade eine frühere Aufnahme herunter oder schließe sie.",
     failedInChat: (name, reason) => `Erkennung in „${name}“ fehlgeschlagen: ${reason}`,
     badgeLabel: (title) => `In den Chat: "${title}"`,
     badgeTitle: (title) => `Aufnahme für den Chat "${title}". Klicken, um dorthin zurückzukehren.`,

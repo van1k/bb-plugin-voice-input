@@ -207,7 +207,6 @@ export const ja: Dictionary = {
     errorDismiss: "閉じる",
     errorWillSend: "送信を予約済み",
     recoveryAvailable: "録音を利用できます",
-    recoveryFull: "復旧用の保存上限に達したため、この録音は保存されませんでした。以前の録音をダウンロードするか閉じてください。",
     failedInChat: (name, reason) => `「${name}」の文字起こしに失敗しました: ${reason}`,
     badgeLabel: (title) => `チャットへ: 「${title}」`,
     badgeTitle: (title) => `チャット「${title}」用に録音中。クリックで戻ります。`,

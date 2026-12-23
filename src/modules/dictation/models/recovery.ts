@@ -12,11 +12,3 @@ export function failedItemMatches(item: RecoveryPlace, place: RecoveryPlace): bo
   if (item.composerKey !== null) return item.composerKey === place.composerKey;
   return item.scopeKey !== "" && item.scopeKey === place.scopeKey;
 }
-
-const MAX_FAILED_CLIPS = 5;
-const MAX_FAILED_BYTES = 24 * 1024 * 1024;
-
-export function hasRecoveryCapacity(clips: readonly { sizeBytes: number }[], incomingBytes: number): boolean {
-  return clips.length < MAX_FAILED_CLIPS &&
-    clips.reduce((total, clip) => total + clip.sizeBytes, incomingBytes) <= MAX_FAILED_BYTES;
-}

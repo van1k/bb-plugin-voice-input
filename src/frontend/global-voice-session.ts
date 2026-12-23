@@ -28,6 +28,7 @@ import { failedItemMatches, voiceScopeKey, type RecoveryReason } from "../module
 import {
   RecordingRecovery, recoveryMessage, type FailedTranscriptionView, type RecoveryAudio,
 } from "../modules/dictation/ui/recording-recovery.ts";
+import { IndexedDbRecordingStore, RecordingAutosave, type RecordingStore } from "../modules/dictation/ui/recording-store.ts";
 
 export type VoiceRecordingState = "idle" | "recording" | "transcribing" | "error";
 
@@ -142,6 +143,21 @@ function getDraftStorageKeys(target: VoiceTarget): string[] {
   return keys;
 }
 
+// BB rejects host RPC payloads over 32 MiB, i.e. about 24 MiB of audio before base64. Browser
+// defaults reach 200 kbit/s and hit that in 16 minutes; speech at 48 kbit/s lasts over an hour.
+const AUDIO_BITS_PER_SECOND = 48_000;
+// A browser may ignore the bitrate, so finish the recording while it still fits.
+const MAX_RECORDING_BYTES = 22 * 1024 * 1024;
+// A recording still being written elsewhere is refreshed every few seconds.
+const RESTORE_AFTER_IDLE_MS = 30_000;
+
+function audioExtension(mimeType: string): string {
+  if (mimeType.includes("mp4")) return "m4a";
+  if (mimeType.includes("ogg")) return "ogg";
+  if (mimeType.includes("wav")) return "wav";
+  return "webm";
+}
+
 export class GlobalVoiceSession {
   // Кэшированный неизменяемый снапшот — критически важен для стабильности useSyncExternalStore в React!
   private snapshot: VoiceSessionSnapshot = {
@@ -166,6 +182,14 @@ export class GlobalVoiceSession {
   private composerDestination: ComposerDestination | null = null;
   private forceSendPending = false;
   private readonly recovery = new RecordingRecovery();
+  private readonly store: RecordingStore;
+  private autosave: RecordingAutosave | null = null;
+  private readonly liveAutosaves = new Map<string, RecordingAutosave>();
+  private recordedBytes = 0;
+
+  constructor(store: RecordingStore = new IndexedDbRecordingStore()) {
+    this.store = store;
+  }
   private allowQueuedSend = true;
   private activeRetry: object | null = null;
 
@@ -300,6 +324,7 @@ export class GlobalVoiceSession {
       : captureComposerDestination(target);
     if (this.composerDestination) manualImprovement.clear(this.composerDestination.key);
     this.recordedChunks = [];
+    this.recordedBytes = 0;
     this.updateSnapshot({
       state: "recording",
       target,
@@ -347,22 +372,29 @@ export class GlobalVoiceSession {
         }
       } catch {}
 
-      const recorder = new MediaRecorder(stream, { mimeType: this.mimeType });
+      const recorder = new MediaRecorder(stream, {
+        mimeType: this.mimeType,
+        audioBitsPerSecond: AUDIO_BITS_PER_SECOND,
+      });
       this.mediaRecorder = recorder;
+      const autosave = new RecordingAutosave(this.store, target, this.mimeType);
+      this.autosave = autosave;
+      this.liveAutosaves.set(autosave.id, autosave);
 
       recorder.ondataavailable = (event: BlobEvent) => {
         if (generation !== this.recordingGeneration || this.mediaRecorder !== recorder) return;
         if (event.data && event.data.size > 0) {
           this.recordedChunks.push(event.data);
+          this.recordedBytes += event.data.size;
+          autosave.add(event.data, this.getDurationMs());
+          if (this.recordedBytes >= MAX_RECORDING_BYTES) void this.stopAndTranscribe();
         }
       };
 
       recorder.onerror = () => {
         if (generation !== this.recordingGeneration || this.mediaRecorder !== recorder) return;
-        const msg = words().voice.micError;
-        this.notifyError(msg);
-        this.cleanupAudio();
-        this.updateSnapshot({ state: "idle", error: msg });
+        this.notifyError(words().voice.micError);
+        void this.stopAndTranscribe();
       };
 
       recorder.start(250);
@@ -473,7 +505,7 @@ export class GlobalVoiceSession {
     transcribeFn?: TranscribeFunction,
   ) {
     const composer = destination?.composer;
-    const saved = this.recovery.save({
+    this.recovery.save({
       scopeKey: voiceScopeKey(composer?.scope ?? target),
       composerKey: destination?.key ?? null,
       target,
@@ -484,11 +516,6 @@ export class GlobalVoiceSession {
       passiveAutoSend,
       transcribeFn,
     });
-    if (!saved) {
-      // The clip cannot be recovered; always make that loss visible.
-      toast.error(words().voice.recoveryFull);
-      return;
-    }
     this.publishFailedJobs();
 
     const visible = composer && manualImprovement.getComposers().includes(composer) &&
@@ -549,7 +576,46 @@ export class GlobalVoiceSession {
   }
 
   public dismissFailedTranscription(id: number): void {
-    if (this.recovery.dismiss(id)) this.publishFailedJobs();
+    const storedId = this.recovery.get(id)?.audio.storedId;
+    if (!this.recovery.dismiss(id)) return;
+    if (storedId) this.removeStored(storedId);
+    this.publishFailedJobs();
+  }
+
+  private removeStored(storedId: string) {
+    const autosave = this.liveAutosaves.get(storedId);
+    if (autosave) {
+      this.liveAutosaves.delete(storedId);
+      autosave.discard();
+      return;
+    }
+    this.store.remove(storedId).catch((error) => console.warn("[voice-input] stored recording cleanup failed", error));
+  }
+
+  /** Brings back recordings that a reload, crash or closed page left in browser storage. */
+  public async restoreSavedRecordings(signal: AbortSignal): Promise<void> {
+    const recordings = await this.store.loadAll().catch(() => []);
+    if (signal.aborted) return;
+    let waiting = false;
+    for (const { id, target, mimeType, durationMs, updatedAt, chunks } of recordings) {
+      if (this.liveAutosaves.has(id) || this.recovery.hasStored(id)) continue;
+      if (Date.now() - updatedAt < RESTORE_AFTER_IDLE_MS) {
+        waiting = true;
+        continue;
+      }
+      this.recovery.save({
+        scopeKey: voiceScopeKey(target), composerKey: null, target, baseline: null,
+        audio: {
+          blob: new Blob(chunks, { type: mimeType }), mimeType,
+          filename: `recording.${audioExtension(mimeType)}`, durationMs, storedId: id,
+        },
+        reason: "failed", sendPending: false, passiveAutoSend: false,
+      });
+    }
+    this.publishFailedJobs();
+    if (!waiting) return;
+    const timer = setTimeout(() => void this.restoreSavedRecordings(signal), RESTORE_AFTER_IDLE_MS);
+    signal.addEventListener("abort", () => clearTimeout(timer), { once: true });
   }
 
   public clearFailedTranscriptions(): void {
@@ -578,7 +644,7 @@ export class GlobalVoiceSession {
         customTranscribeFn ||
         this.transcribeFn ||
         (async (data) => {
-          const timer = setTimeout(() => controller.abort(), 60_000);
+          const timer = setTimeout(() => controller.abort(), Math.max(60_000, audio.durationMs / 2));
           try {
             const res = await fetch("/api/v1/plugins/voice-input/rpc/transcribeAudio", {
               method: "POST",
@@ -649,7 +715,9 @@ export class GlobalVoiceSession {
         outcome.text, currentTarget, outcome.rawText, destination,
         finalForceSend || passiveAutoSend, () => transcriptionGeneration === this.recordingGeneration, finalForceSend,
       );
-      if (delivered && retryId !== undefined) this.dismissFailedTranscription(retryId);
+      if (!delivered) return;
+      if (retryId !== undefined) this.dismissFailedTranscription(retryId);
+      else if (audio.storedId) this.removeStored(audio.storedId);
     } catch {
       if (transcriptionGeneration === this.recordingGeneration) this.notifyError(words().voice.destinationChanged);
     }
@@ -701,10 +769,14 @@ export class GlobalVoiceSession {
     });
 
     if (generation !== this.recordingGeneration) return;
+    const autosave = this.autosave;
+    this.autosave = null;
+    void autosave?.flush(duration);
     this.cleanupAudio();
     const transcriptionGeneration = this.recordingGeneration;
 
     if (duration < 500 || this.recordedChunks.length === 0) {
+      autosave?.discard();
       this.forceSendPending = false;
       this.updateSnapshot({ state: "idle", target: null, sendingPending: false });
       this.notifyError(words().voice.tooShort);
@@ -713,16 +785,12 @@ export class GlobalVoiceSession {
 
     const blob = new Blob(this.recordedChunks, { type: this.mimeType });
     this.recordedChunks = [];
-    const ext = this.mimeType.includes("mp4") ? "m4a"
-      : this.mimeType.includes("ogg") ? "ogg"
-      : this.mimeType.includes("wav") ? "wav"
-      : "webm";
 
     await this.runTranscription(
       transcriptionGeneration,
       currentTarget,
       destination,
-      { blob, mimeType: this.mimeType, filename: `recording.${ext}`, durationMs: duration },
+      { blob, mimeType: this.mimeType, filename: `recording.${audioExtension(this.mimeType)}`, durationMs: duration, storedId: autosave?.id ?? null },
       sendPending,
       passiveAutoSend,
       customTranscribeFn,
@@ -934,7 +1002,16 @@ export class GlobalVoiceSession {
     manualImprovement.remember(scope, draft, from, from + text.trim().length, rawText);
   }
 
+  /** Stops without transcribing but keeps what is already stored: a reload brings it back. */
+  public suspendRecording() {
+    void this.autosave?.flush(this.getDurationMs());
+    this.autosave = null;
+    this.cancelRecording();
+  }
+
   public cancelRecording() {
+    this.autosave?.discard();
+    this.autosave = null;
     this.finalAbort?.abort();
     this.finalAbort = null;
     this.forceSendPending = false;

@@ -26,7 +26,7 @@ Keys typed into the settings and keys from environment variables live on the rec
 
 | Operation | Limit |
 |-----------|-------|
-| Browser fallback recognition request | 60 s |
+| Browser fallback recognition request | 60 s, or half the clip length if longer |
 | Improve button | 40 s |
 | Model call in the AI pass | 30 s |
 | Recognition through the machine | 10 min |
