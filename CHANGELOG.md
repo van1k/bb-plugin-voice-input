@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.5 — 2026-12-23
+
+- Open the microphone after the start sound, so the sound no longer stutters.
+- Play a sound on cancel too.
+
 ## 0.3.4 — 2026-12-23
 
 - Play a short sound when a recording starts and when it ends.

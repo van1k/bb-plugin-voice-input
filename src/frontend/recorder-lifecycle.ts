@@ -1,5 +1,6 @@
 import { mountVoiceInputInterceptor } from "./voice-interceptor.ts";
 import { globalVoiceSession } from "./global-voice-session.ts";
+import { unlockCueOnFirstGesture } from "../modules/dictation/ui/recording-cue.ts";
 import { manualImprovement } from "./manual-improvement.ts";
 import {
   getDictationGeneration, getDictationSettings, loadDictationSettings,
@@ -21,6 +22,7 @@ export function mountRecorderLifecycle({ signal }: { signal?: AbortSignal } = {}
     ready = getDictationSettings().ready;
   });
   void loadDictationSettings(controller.signal);
+  unlockCueOnFirstGesture(controller.signal);
   void globalVoiceSession.restoreSavedRecordings(controller.signal);
   let disposed = false;
   const dispose = () => {

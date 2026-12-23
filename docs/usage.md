@@ -34,7 +34,7 @@ A running recording is saved to browser storage every few seconds. Failed and in
 
 ## Sounds
 
-A short rising drop marks the start of a recording, a falling one marks its end. Cancelling is silent.
+A short rising drop marks the start of a recording, a falling one marks its end or cancellation. The microphone opens right after the first sound. Sending a message is silent.
 
 ## Cancel a Recording
 

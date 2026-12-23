@@ -28,7 +28,7 @@ import { failedItemMatches, voiceScopeKey, type RecoveryReason } from "../module
 import {
   RecordingRecovery, recoveryMessage, type FailedTranscriptionView, type RecoveryAudio,
 } from "../modules/dictation/ui/recording-recovery.ts";
-import { closeCue, playStartCue, playStopCue, unlockCue } from "../modules/dictation/ui/recording-cue.ts";
+import { afterCue, playEndCue, playStartCue } from "../modules/dictation/ui/recording-cue.ts";
 import { IndexedDbRecordingStore, RecordingAutosave, type RecordingStore } from "../modules/dictation/ui/recording-store.ts";
 
 export type VoiceRecordingState = "idle" | "recording" | "transcribing" | "error";
@@ -320,7 +320,7 @@ export class GlobalVoiceSession {
       return false;
     }
 
-    playStartCue();
+    const cue = playStartCue();
     const generation = ++this.recordingGeneration;
     this.behavior = readDictationBehavior();
     this.forceSendPending = false;
@@ -341,6 +341,8 @@ export class GlobalVoiceSession {
     });
 
     try {
+      if (cue) await cue;
+      if (generation !== this.recordingGeneration) return false;
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
@@ -355,7 +357,6 @@ export class GlobalVoiceSession {
       }
 
       this.mediaStream = stream;
-      unlockCue();
       this.mimeType = resolveAudioMimeType();
 
       try {
@@ -739,7 +740,7 @@ export class GlobalVoiceSession {
     const customTranscribeFn = typeof options === "function" ? options : options?.transcribeFn;
     const explicitForceSend = typeof options === "object" && options !== null && options.forceSend === true;
 
-    playStopCue();
+    playEndCue();
     const currentTarget = this.snapshot.target;
     const recorder = this.mediaRecorder;
     const duration = this.getDurationMs();
@@ -1015,7 +1016,7 @@ export class GlobalVoiceSession {
   public suspendRecording() {
     void this.autosave?.flush(this.getDurationMs());
     this.autosave = null;
-    this.cancelRecording();
+    this.discardRecording();
   }
 
   /** A user's cancel: long recordings go on until the deletion is confirmed. */
@@ -1029,7 +1030,11 @@ export class GlobalVoiceSession {
   }
 
   public cancelRecording() {
-    closeCue();
+    if (this.snapshot.state !== "idle") playEndCue();
+    this.discardRecording();
+  }
+
+  private discardRecording() {
     this.autosave?.discard();
     this.autosave = null;
     this.finalAbort?.abort();
@@ -1086,11 +1091,10 @@ export class GlobalVoiceSession {
     this.frequencyData = null;
 
     if (this.mediaStream) {
-      for (const track of this.mediaStream.getTracks()) {
-        try {
-          track.stop();
-        } catch {}
-      }
+      const tracks = this.mediaStream.getTracks();
+      afterCue(() => {
+        for (const track of tracks) track.stop();
+      });
       this.mediaStream = null;
     }
     this.startedAtMs = null;
