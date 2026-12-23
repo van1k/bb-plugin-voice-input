@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 — 2026-12-23
+
+- Save a running recording to browser storage every few seconds and bring it back after a reload or a crash.
+- Record speech at 48 kbit/s, so over an hour fits into one BB request; a recording that reaches the limit finishes by itself.
+- Keep every failed recording: the five-clip and 24 MiB caps are gone.
+
 ## [0.3.0](https://github.com/VKirill/bb-plugin-voice-input/releases/tag/v0.3.0) — 2026-12-21
 
 - Recover failed dictation from its original composer: retry, download, or dismiss the recording.
