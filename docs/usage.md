@@ -30,7 +30,7 @@ If the draft or the selection changed during recognition, the plugin does not in
 
 The original composer offers **Retry**, **Download**, and **Dismiss** when recognition fails. A canceled retry keeps the original recording available. If recognition succeeds but sending fails, the text stays in the draft; use the usual Send button.
 
-A running recording is saved to browser storage every few seconds. Failed and interrupted recordings stay there after a reload or a crash and return as cards in their chat, until recognition succeeds or you dismiss them. A recording that reaches 22 MiB (over an hour at the default 48 kbit/s) finishes and goes to recognition by itself.
+A running recording is saved to browser storage every few seconds. Failed and interrupted recordings stay there after a reload or a crash and return as cards in their chat, until recognition succeeds or you dismiss them. A recording that reaches 22 MiB finishes and goes to recognition by itself.
 
 ## Stop on Silence
 

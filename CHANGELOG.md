@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3 — 2026-12-23
+
+- Bring an interrupted recording back within 12 seconds instead of up to a minute.
+- Request 32 kbit/s: phones record above the requested bitrate.
+
 ## 0.3.2 — 2026-12-23
 
 - Save a running recording to browser storage every few seconds and bring it back after a reload or a crash.

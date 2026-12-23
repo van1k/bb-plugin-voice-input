@@ -144,12 +144,13 @@ function getDraftStorageKeys(target: VoiceTarget): string[] {
 }
 
 // BB rejects host RPC payloads over 32 MiB, i.e. about 24 MiB of audio before base64. Browser
-// defaults reach 200 kbit/s and hit that in 16 minutes; speech at 48 kbit/s lasts over an hour.
-const AUDIO_BITS_PER_SECOND = 48_000;
+// defaults reach 200 kbit/s and hit that in 16 minutes. Phones overshoot the request: 48 kbit/s
+// came out as 80.
+const AUDIO_BITS_PER_SECOND = 32_000;
 // A browser may ignore the bitrate, so finish the recording while it still fits.
 const MAX_RECORDING_BYTES = 22 * 1024 * 1024;
 // A recording still being written elsewhere is refreshed every few seconds.
-const RESTORE_AFTER_IDLE_MS = 30_000;
+const RESTORE_AFTER_IDLE_MS = 12_000;
 
 function audioExtension(mimeType: string): string {
   if (mimeType.includes("mp4")) return "m4a";
@@ -596,11 +597,12 @@ export class GlobalVoiceSession {
   public async restoreSavedRecordings(signal: AbortSignal): Promise<void> {
     const recordings = await this.store.loadAll().catch(() => []);
     if (signal.aborted) return;
-    let waiting = false;
+    let waitMs = 0;
     for (const { id, target, mimeType, durationMs, updatedAt, chunks } of recordings) {
       if (this.liveAutosaves.has(id) || this.recovery.hasStored(id)) continue;
-      if (Date.now() - updatedAt < RESTORE_AFTER_IDLE_MS) {
-        waiting = true;
+      const remainingMs = updatedAt + RESTORE_AFTER_IDLE_MS - Date.now();
+      if (remainingMs > 0) {
+        waitMs = Math.max(waitMs, remainingMs);
         continue;
       }
       this.recovery.save({
@@ -613,8 +615,8 @@ export class GlobalVoiceSession {
       });
     }
     this.publishFailedJobs();
-    if (!waiting) return;
-    const timer = setTimeout(() => void this.restoreSavedRecordings(signal), RESTORE_AFTER_IDLE_MS);
+    if (waitMs === 0) return;
+    const timer = setTimeout(() => void this.restoreSavedRecordings(signal), waitMs);
     signal.addEventListener("abort", () => clearTimeout(timer), { once: true });
   }
 
