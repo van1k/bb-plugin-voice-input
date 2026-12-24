@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.7 — 2026-12-24
+
+- Start hands-free recording with one short press when the hotkey is a combination or a regular key (`Ctrl+Space`, `F8`): it used to be cancelled after 420 ms. A lone modifier still needs two presses.
+- Stop a held combination even when its modifier is released first.
+
 ## 0.3.6 — 2026-12-23
 
 - Draw the volume wave in full height and centered on every recording: from the second one on it was squeezed to the top edge.

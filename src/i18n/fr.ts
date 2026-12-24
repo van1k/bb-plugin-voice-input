@@ -38,7 +38,7 @@ export const fr: Dictionary = {
     quotes: "Corriger guillemets et espaces",
     quotesHint: "Les guillemets droits deviennent typographiques et les espaces en trop disparaissent.",
     hotkey: "Raccourci de dictée sur macOS",
-    hotkeyHint: "Maintenez pour enregistrer, relâchez pour arrêter. Un double appui continue jusqu’à un nouvel appui ou la coche.",
+    hotkeyHint: "Maintenez pour enregistrer, relâchez pour arrêter. Un double appui continue jusqu’à un nouvel appui ou la coche. Pour une combinaison ou une touche ordinaire, un seul appui suffit.",
     hotkeyFnNote:
       "Le navigateur ne voit pas Fn / Globe sur Mac, donc il n’est pas dans la liste. Par défaut : Option droit, comme Voica. Un MacBook n’a qu’un Contrôle, à gauche.",
     hotkeyListen: "Appuyer sur une touche",
@@ -52,7 +52,7 @@ export const fr: Dictionary = {
     hotkeyPresetCtrl: "⌃ Contrôle",
     hotkeyWindows: "Raccourci sous Windows (app BB)",
     hotkeyWindowsHint:
-      "Pour l’app BB sous Windows. Par défaut : Ctrl droit. Maintenez pour enregistrer, relâchez pour arrêter. Un double appui continue jusqu’à un nouvel appui ou la coche.",
+      "Pour l’app BB sous Windows. Par défaut : Ctrl droit. Maintenez pour enregistrer, relâchez pour arrêter. Un double appui continue jusqu’à un nouvel appui ou la coche. Pour une combinaison ou une touche ordinaire, un seul appui suffit.",
     hotkeyPresetWinCtrlRight: "Ctrl droit",
     hotkeyPresetWinCtrlLeft: "Ctrl gauche",
     hotkeyPresetWinAltRight: "Alt droit",

@@ -38,7 +38,7 @@ export const es: Dictionary = {
     quotes: "Arreglar comillas y espacios",
     quotesHint: "Las comillas rectas pasan a tipográficas y se quitan los espacios sobrantes.",
     hotkey: "Atajo de dictado en macOS",
-    hotkeyHint: "Mantén pulsado para grabar, suelta para parar. Un doble toque sigue hasta que pulses otra vez o la marca.",
+    hotkeyHint: "Mantén pulsado para grabar, suelta para parar. Un doble toque sigue hasta que pulses otra vez o la marca. Con una combinación o una tecla normal basta un solo toque.",
     hotkeyFnNote:
       "El navegador no ve Fn / Globe en Mac, por eso no está en la lista. Por defecto: Option derecho, como Voica. Un MacBook tiene un solo Control, a la izquierda.",
     hotkeyListen: "Pulsar una tecla",
@@ -52,7 +52,7 @@ export const es: Dictionary = {
     hotkeyPresetCtrl: "⌃ Control",
     hotkeyWindows: "Atajo en Windows (app BB)",
     hotkeyWindowsHint:
-      "En la app BB de Windows. Por defecto: Ctrl derecho. Mantén pulsado para grabar, suelta para parar. Un doble toque sigue hasta que pulses otra vez o la marca.",
+      "En la app BB de Windows. Por defecto: Ctrl derecho. Mantén pulsado para grabar, suelta para parar. Un doble toque sigue hasta que pulses otra vez o la marca. Con una combinación o una tecla normal basta un solo toque.",
     hotkeyPresetWinCtrlRight: "Ctrl derecho",
     hotkeyPresetWinCtrlLeft: "Ctrl izquierdo",
     hotkeyPresetWinAltRight: "Alt derecho",

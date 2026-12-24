@@ -38,7 +38,7 @@ export const en: Dictionary = {
     quotes: "Fix quotes and spacing",
     quotesHint: "Straight quotes become typographic ones, extra spaces go away.",
     hotkey: "Dictation shortcut on macOS",
-    hotkeyHint: "Hold to record, release to stop. Double-tap to keep recording until you tap again or press the checkmark.",
+    hotkeyHint: "Hold to record, release to stop. Double-tap to keep recording until you tap again or press the checkmark. For a key combination or a regular key, a single tap is enough.",
     hotkeyFnNote:
       "Fn / Globe is not visible to the browser on a Mac, so it is not in this list. Default is Right Option, same as Voica. A MacBook has one Control, on the left.",
     hotkeyListen: "Press a key",
@@ -52,7 +52,7 @@ export const en: Dictionary = {
     hotkeyPresetCtrl: "⌃ Control",
     hotkeyWindows: "Shortcut on Windows (BB app)",
     hotkeyWindowsHint:
-      "Used in the Windows BB app. Default is Right Ctrl. Hold to record, release to stop. Double-tap to keep recording until you tap again or press the checkmark.",
+      "Used in the Windows BB app. Default is Right Ctrl. Hold to record, release to stop. Double-tap to keep recording until you tap again or press the checkmark. For a key combination or a regular key, a single tap is enough.",
     hotkeyPresetWinCtrlRight: "Right Ctrl",
     hotkeyPresetWinCtrlLeft: "Left Ctrl",
     hotkeyPresetWinAltRight: "Right Alt",

@@ -9,6 +9,7 @@ import {
   createPttState,
   detectHotkeyPlatform,
   eventMatchesHotkey,
+  eventReleasesHotkey,
   formatHotkey,
   hotkeyFromSettings,
   hotkeySelectValue,
@@ -105,6 +106,29 @@ test("закреплённую двойным нажатием запись др
   assert.equal(latched.state.mode, "latched");
   assert.equal(pttInterrupted(latched.state).action, "none");
   assert.equal(pttInterrupted(createPttState()).action, "none");
+});
+
+test("короткое нажатие сочетания (Ctrl+Space) закрепляет запись, следующее останавливает", () => {
+  const down = pttKeyDown(createPttState(), 1000);
+  const up = pttKeyUp(down.state, 1080, true);
+  assert.equal(up.action, "none");
+  assert.equal(up.delayMs, 0);
+  assert.equal(up.state.mode, "latched");
+  assert.equal(pttInterrupted(up.state).action, "none");
+  assert.equal(pttKeyDown(up.state, 5000).action, "stop");
+});
+
+test("удержание сочетания по-прежнему останавливает запись по отпусканию", () => {
+  const down = pttKeyDown(createPttState(), 1000);
+  assert.equal(pttKeyUp(down.state, 1000 + HOLD_MS, true).action, "stop");
+});
+
+test("Ctrl+Space отпускается, даже если Ctrl отжат раньше пробела", () => {
+  const config = { enabled: true, code: "Space", alt: false, ctrl: true, shift: false, meta: false };
+  const space = { code: "Space", altKey: false, ctrlKey: false, shiftKey: false, metaKey: false };
+  assert.equal(eventMatchesHotkey(space, config, "windows"), false);
+  assert.equal(eventReleasesHotkey(space, config, "windows"), true);
+  assert.equal(eventReleasesHotkey({ ...space, code: "KeyA" }, config, "windows"), false);
 });
 
 test("буква без модификатора в поле ввода игнорируется", () => {

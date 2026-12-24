@@ -38,7 +38,7 @@ export const pt: Dictionary = {
     quotes: "Ajustar aspas e espaços",
     quotesHint: "Aspas retas viram tipográficas e os espaços sobrando somem.",
     hotkey: "Atalho de ditado no macOS",
-    hotkeyHint: "Segure para gravar, solte para parar. Toque duplo continua até outro toque ou o visto.",
+    hotkeyHint: "Segure para gravar, solte para parar. Toque duplo continua até outro toque ou o visto. Numa combinação ou tecla normal basta um toque.",
     hotkeyFnNote:
       "O navegador não vê Fn / Globe no Mac, por isso não está na lista. Predefinição: Option direito, como no Voica. Um MacBook tem um Control, à esquerda.",
     hotkeyListen: "Pressionar uma tecla",
@@ -52,7 +52,7 @@ export const pt: Dictionary = {
     hotkeyPresetCtrl: "⌃ Control",
     hotkeyWindows: "Atalho no Windows (app BB)",
     hotkeyWindowsHint:
-      "Na app BB para Windows. Predefinição: Ctrl direito. Segure para gravar, solte para parar. Toque duplo continua até outro toque ou o visto.",
+      "Na app BB para Windows. Predefinição: Ctrl direito. Segure para gravar, solte para parar. Toque duplo continua até outro toque ou o visto. Numa combinação ou tecla normal basta um toque.",
     hotkeyPresetWinCtrlRight: "Ctrl direito",
     hotkeyPresetWinCtrlLeft: "Ctrl esquerdo",
     hotkeyPresetWinAltRight: "Alt direito",

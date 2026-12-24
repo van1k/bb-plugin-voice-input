@@ -22,6 +22,8 @@ import {
   createPttState,
   detectHotkeyPlatform,
   eventMatchesHotkey,
+  eventReleasesHotkey,
+  isModifierCode,
   hotkeyFromSettings,
   pttInterrupted,
   pttKeyDown,
@@ -523,9 +525,10 @@ export function mountVoiceInputInterceptor({ signal }: { signal?: AbortSignal } 
 
   const onHotkeyUp = (event: KeyboardEvent) => {
     if (document.documentElement.dataset.bbVoiceHotkeyCapture === "1") return;
-    if (!eventMatchesHotkey(event, hotkeyConfig, hotkeyPlatform)) return;
+    const releasesHold = pttState.mode === "holding" && eventReleasesHotkey(event, hotkeyConfig, hotkeyPlatform);
+    if (!releasesHold && !eventMatchesHotkey(event, hotkeyConfig, hotkeyPlatform)) return;
     event.preventDefault();
-    const next = pttKeyUp(pttState, Date.now());
+    const next = pttKeyUp(pttState, Date.now(), !isModifierCode(hotkeyConfig.code));
     pttState = next.state;
     if (next.delayMs > 0) {
       armPttTimer(next.delayMs);

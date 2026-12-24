@@ -38,7 +38,7 @@ export const de: Dictionary = {
     quotes: "Anführungszeichen und Abstände korrigieren",
     quotesHint: "Gerade Anführungszeichen werden typografisch, überflüssige Leerzeichen verschwinden.",
     hotkey: "Diktat-Tastenkürzel auf macOS",
-    hotkeyHint: "Gedrückt halten zum Aufnehmen, loslassen zum Stoppen. Doppeltippen hält die Aufnahme, bis Sie erneut tippen oder das Häkchen drücken.",
+    hotkeyHint: "Gedrückt halten zum Aufnehmen, loslassen zum Stoppen. Doppeltippen hält die Aufnahme, bis Sie erneut tippen oder das Häkchen drücken. Bei einer Tastenkombination oder normalen Taste genügt einmal Tippen.",
     hotkeyFnNote:
       "Fn / Globe sieht der Browser auf dem Mac nicht, daher fehlt er in der Liste. Standard ist rechtes Option wie in Voica. Ein MacBook hat ein Control, links.",
     hotkeyListen: "Taste drücken",
@@ -52,7 +52,7 @@ export const de: Dictionary = {
     hotkeyPresetCtrl: "⌃ Control",
     hotkeyWindows: "Tastenkürzel unter Windows (BB-App)",
     hotkeyWindowsHint:
-      "Für die Windows-BB-App. Standard ist rechtes Ctrl. Gedrückt halten zum Aufnehmen, loslassen zum Stoppen. Doppeltippen hält die Aufnahme, bis Sie erneut tippen oder das Häkchen drücken.",
+      "Für die Windows-BB-App. Standard ist rechtes Ctrl. Gedrückt halten zum Aufnehmen, loslassen zum Stoppen. Doppeltippen hält die Aufnahme, bis Sie erneut tippen oder das Häkchen drücken. Bei einer Tastenkombination oder normalen Taste genügt einmal Tippen.",
     hotkeyPresetWinCtrlRight: "Rechtes Ctrl",
     hotkeyPresetWinCtrlLeft: "Linkes Ctrl",
     hotkeyPresetWinAltRight: "Rechtes Alt",

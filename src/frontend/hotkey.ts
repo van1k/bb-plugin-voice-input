@@ -1,5 +1,6 @@
 // Горячая клавиша диктовки: удержание пишет, отпустил — стоп;
 // два быстрых нажатия оставляют запись, пока не нажмут ещё раз.
+// Сочетанию или обычной клавише (Ctrl+Space, F8) для этого хватает одного.
 
 export const HOTKEY_STORAGE_KEY = "bb-plugin-voice-input.hotkey";
 export const HOTKEY_EVENT = "bb-voice-input-hotkey";
@@ -262,6 +263,15 @@ export function eventMatchesHotkey(
   return true;
 }
 
+/** Модификатор сочетания могут отжать раньше самой клавиши, поэтому отпускание сверяется только по ней. */
+export function eventReleasesHotkey(
+  event: HotkeyKeyEvent,
+  config: VoiceHotkeyConfig,
+  platform: HotkeyPlatform = detectHotkeyPlatform(),
+): boolean {
+  return codeFamily(event.code, platform) === codeFamily(config.code, platform);
+}
+
 const CODE_LABELS: Record<string, string> = {
   AltRight: "Right Option",
   AltLeft: "Left Option",
@@ -373,7 +383,12 @@ export function pttKeyDown(state: PttState, now: number): { state: PttState; act
   };
 }
 
-export function pttKeyUp(state: PttState, now: number): { state: PttState; action: PttAction; delayMs: number } {
+/** `tapLatches`: короткое нажатие сразу закрепляет запись. Одиночный модификатор так нельзя: его задевают случайно. */
+export function pttKeyUp(
+  state: PttState,
+  now: number,
+  tapLatches = false,
+): { state: PttState; action: PttAction; delayMs: number } {
   if (state.mode === "latched") {
     return { state, action: "none", delayMs: 0 };
   }
@@ -383,6 +398,9 @@ export function pttKeyUp(state: PttState, now: number): { state: PttState; actio
   const held = now - state.downAt;
   if (held >= HOLD_MS) {
     return { state: createPttState(), action: "stop", delayMs: 0 };
+  }
+  if (tapLatches) {
+    return { state: { ...state, mode: "latched", lastUp: now }, action: "none", delayMs: 0 };
   }
   return {
     state: { ...state, mode: "pending", lastUp: now, stopAt: now + DOUBLE_TAP_MS },

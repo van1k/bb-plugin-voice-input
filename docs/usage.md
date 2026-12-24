@@ -12,6 +12,7 @@ How to start and stop recording, where the text goes, and what happens to it aft
 | Holding the hotkey longer than 280 ms | recording runs while the key is held; release it and recording stops |
 | Two quick presses (the second within 420 ms) | recording continues hands-free until the next press |
 | A single short press with no second one | after 420 ms the recording is cancelled without recognition |
+| A single short press of a combination or a regular key (`Ctrl+Space`, `F8`) | recording continues hands-free until the next press |
 
 The default hotkey is **right Option** on macOS and other systems and **right Ctrl** on Windows. Windows and the other systems have separate hotkey settings.
 

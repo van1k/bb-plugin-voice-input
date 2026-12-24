@@ -38,7 +38,7 @@ export const ja: Dictionary = {
     quotes: "引用符と空白を整える",
     quotesHint: "直線的な引用符を組版用に直し、余分な空白を取り除きます。",
     hotkey: "macOSの音声入力ショートカット",
-    hotkeyHint: "押している間だけ録音し、離すと停止。素早く二度押しすると、もう一度押すかチェックを押すまで録音が続きます。",
+    hotkeyHint: "押している間だけ録音し、離すと停止。素早く二度押しすると、もう一度押すかチェックを押すまで録音が続きます。組み合わせや通常のキーなら一度押すだけで続きます。",
     hotkeyFnNote: "MacのブラウザはFn / Globeを見えないため、一覧にありません。初期値はVoicaと同じ右Optionです。MacBookのControlは左側のみです。",
     hotkeyListen: "キーを押す",
     hotkeyListening: "キー待ち…",
@@ -51,7 +51,7 @@ export const ja: Dictionary = {
     hotkeyPresetCtrl: "⌃ Control",
     hotkeyWindows: "Windows（BBアプリ）のショートカット",
     hotkeyWindowsHint:
-      "WindowsのBBアプリで使います。初期値は右Ctrlです。押している間だけ録音し、離すと停止。素早く二度押しすると、もう一度押すかチェックを押すまで録音が続きます。",
+      "WindowsのBBアプリで使います。初期値は右Ctrlです。押している間だけ録音し、離すと停止。素早く二度押しすると、もう一度押すかチェックを押すまで録音が続きます。組み合わせや通常のキーなら一度押すだけで続きます。",
     hotkeyPresetWinCtrlRight: "右 Ctrl",
     hotkeyPresetWinCtrlLeft: "左 Ctrl",
     hotkeyPresetWinAltRight: "右 Alt",
